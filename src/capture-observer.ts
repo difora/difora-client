@@ -25,7 +25,7 @@ export async function observeCapture(
     source: 'helper',
     ...declared,
     ...(options.variant === undefined ? {} : { variant: options.variant }),
-    producer: { name: 'difora', version: '0.12.0' },
+    producer: { name: 'difora', version: '0.13.1' },
     capture: {
       fullPage: options.fullPage ?? false,
       ...(options.clip ? { clip: options.clip } : {}),
@@ -35,7 +35,9 @@ export async function observeCapture(
     },
   };
   const viewport = page.viewportSize?.();
-  if (viewport) metadata['viewport'] = viewport;
+  // Browser runners may return a plain object from a different JavaScript realm.
+  // Copy its own values; the metadata validator still checks dimensions and keys.
+  if (viewport) metadata['viewport'] = { ...viewport };
   const browser = page.context?.().browser?.();
   const name = browser?.browserType?.().name();
   if (name)

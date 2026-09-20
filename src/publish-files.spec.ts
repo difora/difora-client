@@ -42,6 +42,13 @@ describe('published CLI files', () => {
     };
     const main = readFileSync(join(__dirname, 'main.ts'), 'utf8');
     expect(main).toContain(`const VERSION = '${pkg.version}';`);
+    const observer = readFileSync(
+      join(__dirname, 'capture-observer.ts'),
+      'utf8',
+    );
+    expect(observer).toContain(
+      `producer: { name: 'difora', version: '${pkg.version}' }`,
+    );
   });
 
   it('ships declarations and bundles for every export without runtime dependencies', () => {

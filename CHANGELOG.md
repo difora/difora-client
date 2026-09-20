@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.1
+
+Fix Storybook test-runner captures using viewport metadata from a separate JavaScript environment. The capture helper now copies observed viewport values before validation, while continuing to reject invalid dimensions and unexpected keys. Screenshot names, comparison behavior and the upload API are unchanged.
+
+Includes a regression test for the runner boundary and real Storybook/Playwright capture verification. No runtime dependency is added.
+
 ## 0.13.0
 
 Read build results from your terminal with project-scoped read tokens.

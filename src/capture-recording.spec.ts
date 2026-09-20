@@ -8,6 +8,7 @@ import {
 } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { runInNewContext } from 'node:vm';
 import { capture, screenshotName, type ScreenshotPage } from './capture';
 import { collectScreenshots, readUploadPng } from './capture-files';
 import { mergeCaptureOptions } from './capture-observer';
@@ -39,6 +40,35 @@ describe('recorded capture files', () => {
   });
   afterEach(async () => {
     await rm(dir, { recursive: true, force: true });
+  });
+  it('records viewport values from a separate runner realm without weakening validation', async () => {
+    // Storybook's Jest runner and Playwright can use different Object prototypes.
+    const viewport = runInNewContext('({ width: 640, height: 480 })');
+    expect(Object.getPrototypeOf(viewport)).not.toBe(Object.prototype);
+    await capture({ ...page, viewportSize: () => viewport }, 'Runner', {
+      dir,
+      captureMetadata: true,
+      viewportSuffix: true,
+    });
+    expect(collectScreenshots(dir)[0].captureMetadata?.viewport).toEqual({
+      width: 640,
+      height: 480,
+    });
+    for (const value of [
+      '({ width: 0, height: 480 })',
+      '({ width: 640, height: 480, unexpected: true })',
+    ]) {
+      await expect(
+        capture(
+          { ...page, viewportSize: () => runInNewContext(value) },
+          'Invalid',
+          {
+            dir,
+            captureMetadata: true,
+          },
+        ),
+      ).rejects.toThrow('Invalid capture metadata: viewport');
+    }
   });
   it('keeps old names and screenshot options while binding observed evidence to exact bytes', async () => {
     const path = await capture(page, 'Home', {

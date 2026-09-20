@@ -91,7 +91,7 @@ interface BuildStatus {
   snapshotsRemoved: number;
 }
 
-const VERSION = '0.13.0';
+const VERSION = '0.13.1';
 const FINAL_STATUSES = [
   'passed',
   'approved',
