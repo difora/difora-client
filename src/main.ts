@@ -1,4 +1,5 @@
 import { runReadCommand } from './read-command';
+import { requireSecureNode } from './node-runtime';
 import {
   extractMessage,
   HttpError,
@@ -91,7 +92,7 @@ interface BuildStatus {
   snapshotsRemoved: number;
 }
 
-const VERSION = '0.13.1';
+const VERSION = '0.14.0';
 const FINAL_STATUSES = [
   'passed',
   'approved',
@@ -590,6 +591,7 @@ async function doctor(opts: CliOptions): Promise<never> {
 }
 
 async function main(): Promise<void> {
+  requireSecureNode();
   if (process.argv[2] === 'builds' || process.argv[2] === 'inspect') {
     await runReadCommand(process.argv[2], process.argv.slice(3), VERSION);
     return;

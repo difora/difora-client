@@ -5,11 +5,15 @@ screenshot comparison and storage. Your CI renders the screenshots; the CLI uplo
 result of the comparison against your approved baselines.
 
 Install [difora from npm](https://www.npmjs.com/package/difora) in your screenshot project
-(Node 20 or newer):
+(Node 22.23.4+, 24.22.1+, or 26.12.1+ in a supported release line):
 
 ```sh
 npm install --save-dev difora
 ```
+
+CLI 0.14.0 requires a patched Node runtime for CVE-2026-111497 and refuses older
+versions before making HTTP requests. Run `nvm install` and `nvm use` in a source
+checkout to select the version in `.nvmrc`.
 
 Commit `package.json` and `package-lock.json`, then run `npm ci` in CI before capture and upload.
 

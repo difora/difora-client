@@ -1,6 +1,6 @@
 {
   "name": "difora",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Difora CLI — upload screenshots from CI for EU-only visual regression testing.",
   "license": "MIT",
   "homepage": "https://difora.eu",
@@ -26,7 +26,7 @@
   "main": "./main.js",
   "type": "commonjs",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.23.4 <23 || >=24.22.1 <25 || >=26.12.1"
   },
   "files": [
     "main.js",

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0
+
+Security update for CVE-2026-111497 in Node's native Brotli decoder.
+
+- Require patched Node.js 22.23.4+, 24.22.1+, or 26.12.1+ in a supported release line.
+- Stop before any HTTP request when the runtime version or native decoder patch marker is unsupported.
+- Add a local Node 24.22.1 pin and test supported Node 22, 24 and 26 release lines in CI.
+
+Compatibility change: Node 20 and unpatched releases are no longer supported. Upgrade Node before running this version. The client still has zero runtime npm dependencies.
+
 ## 0.13.1
 
 Fix Storybook test-runner captures using viewport metadata from a separate JavaScript environment. The capture helper now copies observed viewport values before validation, while continuing to reject invalid dimensions and unexpected keys. Screenshot names, comparison behavior and the upload API are unchanged.

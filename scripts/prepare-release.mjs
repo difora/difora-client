@@ -18,7 +18,7 @@ export function releaseNotes(changelog, version) {
   );
   const notes = matching[0].split('\n').slice(1).join('\n').trim();
   assert.ok(notes, 'Release notes must not be empty');
-  return `${notes}\n\n### Install from this release\n\nDownload \`difora-${version}.tgz\` and \`SHA256SUMS\` into the same directory.\nVerify with \`shasum -a 256 -c SHA256SUMS\` (macOS) or \`sha256sum -c SHA256SUMS\` (Linux), then install:\n\n\`\`\`sh\nnpm install --save-dev ./difora-${version}.tgz\nnpx difora --version\n\`\`\`\n\nRequires Node 20 or newer. GitHub releases and npm publication are separate.\nSource: https://github.com/difora/difora-client\n`;
+  return `${notes}\n\n### Install from this release\n\nDownload \`difora-${version}.tgz\` and \`SHA256SUMS\` into the same directory.\nVerify with \`shasum -a 256 -c SHA256SUMS\` (macOS) or \`sha256sum -c SHA256SUMS\` (Linux), then install:\n\n\`\`\`sh\nnpm install --save-dev ./difora-${version}.tgz\nnpx difora --version\n\`\`\`\n\nRequires Node 22.23.4+, 24.22.1+, or 26.12.1+ in a supported release line. GitHub releases and npm publication are separate.\nSource: https://github.com/difora/difora-client\n`;
 }
 
 export function writeAssets(tarball, notes, outputDir) {
