@@ -1,4 +1,5 @@
 import { runReadCommand } from './read-command';
+import { secureApiUrl } from './api-url';
 import { requireSecureNode } from './node-runtime';
 import {
   extractMessage,
@@ -92,7 +93,7 @@ interface BuildStatus {
   snapshotsRemoved: number;
 }
 
-const VERSION = '0.14.0';
+const VERSION = '0.14.1';
 const FINAL_STATUSES = [
   'passed',
   'approved',
@@ -227,7 +228,7 @@ function parseArgs(argv: string[]): {
     else if (!opts.dir) opts.dir = arg;
     else fail(`unexpected argument ${arg}`);
   }
-  opts.apiUrl = opts.apiUrl.replace(/\/$/, '');
+  opts.apiUrl = secureApiUrl(opts.apiUrl);
   jsonMode = opts.json;
   if (parallel) {
     const { warning, ...options } = parallelOptions(
@@ -275,6 +276,7 @@ async function api<T>(
     try {
       res = await fetch(`${opts.apiUrl}${path}`, {
         method,
+        redirect: 'manual',
         headers: {
           authorization: `Bearer ${opts.token}`,
           'content-type': isBuffer ? 'image/png' : 'application/json',
@@ -296,6 +298,12 @@ async function api<T>(
       }
       await sleep(1000 * 2 ** attempt);
       continue;
+    }
+    if (res.status >= 300 && res.status < 400) {
+      await res.body?.cancel();
+      throw new Error(
+        'The API redirected the request. Use its final HTTPS API URL.',
+      );
     }
     if (res.ok) {
       return (await res.json()) as T;
@@ -584,7 +592,7 @@ async function doctor(opts: CliOptions): Promise<never> {
       console.log(
         `project token:   ${status === 404 ? 'valid' : status === 401 ? 'REJECTED by the API' : `check failed (${status || 'network'})`}`,
       );
-      if (status === 401) ok = false;
+      if (status !== 404) ok = false;
     }
   }
   process.exit(ok ? 0 : 2);

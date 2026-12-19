@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { secureApiUrl } from './api-url';
 import { basename, dirname, join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import {
@@ -140,19 +141,7 @@ export function parseRead(
     throw new Error(
       'Set DIFORA_READ_TOKEN to a project read token (dfr_). Upload tokens cannot read review results.',
     );
-  const url = new URL(opts.apiUrl);
-  const local = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-  if (
-    (url.protocol !== 'https:' && !(url.protocol === 'http:' && local)) ||
-    url.username ||
-    url.password ||
-    url.search ||
-    url.hash
-  )
-    throw new Error(
-      'The API URL must use HTTPS (HTTP is allowed for loopback development), without credentials, query or fragment.',
-    );
-  opts.apiUrl = url.href.replace(/\/+$/, '');
+  opts.apiUrl = secureApiUrl(opts.apiUrl);
   return opts;
 }
 

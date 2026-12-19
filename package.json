@@ -1,6 +1,6 @@
 {
   "name": "difora",
-  "version": "0.14.0",
+  "version": "0.14.1",
   "description": "Difora CLI — upload screenshots from CI for EU-only visual regression testing.",
   "license": "MIT",
   "homepage": "https://difora.eu",
@@ -70,10 +70,10 @@
     "check:release": "node scripts/check-release.mjs"
   },
   "devDependencies": {
-    "esbuild": "0.27.7",
+    "esbuild": "0.28.2",
     "typescript": "6.0.3",
-    "jest": "30.3.0",
-    "ts-jest": "29.4.12",
+    "jest": "30.5.2",
+    "ts-jest": "29.4.15",
     "@types/jest": "30.0.0",
     "@types/node": "24.13.3"
   }

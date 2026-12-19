@@ -94,6 +94,8 @@ difora --version | --help
 
 - `DIFORA_TOKEN` (or `--token`): a project token from _Settings → CI tokens_ in the Difora app.
 - `DIFORA_API_URL` (or `--api-url`): defaults to `https://app.difora.eu/api`.
+  HTTPS is required except for loopback development. The CLI rejects redirects on
+  token-bearing requests; configure the final API URL directly.
 - `DIFORA_READ_TOKEN`: a separate project read token from _Settings → API access_.
   Required by `builds` and `inspect`; upload tokens cannot read review evidence.
 - Branch and commit are detected on GitHub Actions, GitLab CI, Bitbucket Pipelines, CircleCI,

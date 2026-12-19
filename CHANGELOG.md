@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.1
+
+Security update for custom API endpoints and development tooling.
+
+- Require HTTPS for upload and doctor API URLs, with HTTP allowed only for loopback development. Reject credentials, queries and fragments in API URLs.
+- Refuse API redirects on requests carrying project tokens so tokens are never forwarded to another origin.
+- Update development dependencies used to build and test the public client. The published client retains zero runtime npm dependencies.
+
 ## 0.14.0
 
 Security update for CVE-2026-111497 in Node's native Brotli decoder.
