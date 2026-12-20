@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.2
+
+- Reject redirects from GitLab and Bitbucket status endpoints before sending provider credentials, keeping them on the configured host.
+- Redact configured project and provider credentials from CLI errors and `doctor` output.
+
 ## 0.14.1
 
 Security update for custom API endpoints and development tooling.

@@ -91,14 +91,21 @@ export async function postCommitStatus(
 ): Promise<void> {
   const res = await fetch(target.url, {
     method: 'POST',
+    redirect: 'manual',
     headers: { ...target.headers, 'content-type': 'application/json' },
     body: JSON.stringify(target.body(state, description, targetUrl)),
     signal: AbortSignal.timeout(20_000),
   });
-  if (!res.ok) {
-    const text = (await res.text().catch(() => '')).slice(0, 200);
+  if (res.status >= 300 && res.status < 400) {
+    await res.body?.cancel();
     throw new Error(
-      `${target.provider} status API answered ${res.status}: ${text}. ${target.hint}`,
+      `${target.provider} status API redirected the request. ${target.hint}`,
+    );
+  }
+  if (!res.ok) {
+    await res.body?.cancel();
+    throw new Error(
+      `${target.provider} status API answered ${res.status}. ${target.hint}`,
     );
   }
 }

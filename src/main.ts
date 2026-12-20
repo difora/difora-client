@@ -93,7 +93,7 @@ interface BuildStatus {
   snapshotsRemoved: number;
 }
 
-const VERSION = '0.14.1';
+const VERSION = '0.14.2';
 const FINAL_STATUSES = [
   'passed',
   'approved',
@@ -124,13 +124,34 @@ Exit codes:  0 passed/approved · 1 changes need review, rejected or error · 2 
 
 let jsonMode = false;
 
+/** Redact credentials even when an API/proxy echoes them in a message or JSON field. */
+function safeOutput(message: string): string {
+  const secrets = [
+    process.env['DIFORA_TOKEN'],
+    process.env['DIFORA_READ_TOKEN'],
+    process.env['DIFORA_STATUS_TOKEN'],
+    process.env['CI_JOB_TOKEN'],
+    process.env['GITHUB_TOKEN'],
+  ];
+  for (let i = 0; i < process.argv.length - 1; i++) {
+    if (process.argv[i] === '--token') secrets.push(process.argv[i + 1]);
+  }
+  return secrets
+    .filter((secret): secret is string => Boolean(secret && secret.length >= 4))
+    .reduce((text, secret) => text.split(secret).join('[redacted]'), message);
+}
+
+function output(message: string): void {
+  console.log(safeOutput(message));
+}
+
 /** Human-readable progress goes to stderr in --json mode so stdout stays machine-readable. */
 function log(message: string): void {
-  (jsonMode ? console.error : console.log)(`difora: ${message}`);
+  (jsonMode ? console.error : console.log)(safeOutput(`difora: ${message}`));
 }
 
 function fail(message: string, code = 2): never {
-  console.error(`difora: ${message}`);
+  console.error(safeOutput(`difora: ${message}`));
   process.exit(code);
 }
 
@@ -151,7 +172,7 @@ function parseArgs(argv: string[]): {
 } {
   const [command, ...rest] = argv;
   if (command === '--version' || command === '-v') {
-    console.log(VERSION);
+    output(VERSION);
     process.exit(0);
   }
   if (
@@ -160,7 +181,7 @@ function parseArgs(argv: string[]): {
     command === '-h' ||
     command === 'help'
   ) {
-    console.log(USAGE);
+    output(USAGE);
     process.exit(command === undefined ? 2 : 0);
   }
   if (command !== 'upload' && command !== 'doctor') {
@@ -517,7 +538,7 @@ async function upload(opts: CliOptions): Promise<never> {
   }
 
   if (opts.json) {
-    console.log(JSON.stringify({ ...status, number: build.number }, null, 2));
+    output(JSON.stringify({ ...status, number: build.number }, null, 2));
   }
   const final = FINAL_STATUSES.includes(status.status);
   if (final) {
@@ -545,29 +566,29 @@ async function upload(opts: CliOptions): Promise<never> {
 
 async function doctor(opts: CliOptions): Promise<never> {
   const ci = ciInfo();
-  console.log(`difora ${VERSION}`);
-  console.log(`CI provider:     ${ci.provider}`);
-  console.log(
+  output(`difora ${VERSION}`);
+  output(`CI provider:     ${ci.provider}`);
+  output(
     `branch:          ${opts.branch || '(none — pass --branch or set DIFORA_BRANCH)'}`,
   );
-  console.log(`commit:          ${opts.commitSha || '(none)'}`);
-  console.log(`repository:      ${ci.repo || '(unknown)'}`);
-  console.log(`pull request:    ${opts.prNumber ?? '(not detected)'}`);
-  console.log(
+  output(`commit:          ${opts.commitSha || '(none)'}`);
+  output(`repository:      ${ci.repo || '(unknown)'}`);
+  output(`pull request:    ${opts.prNumber ?? '(not detected)'}`);
+  output(
     `CI run:          ${ci.runId || '(unknown)'} · attempt ${ci.runAttempt ?? '(not provided)'}`,
   );
-  console.log(
+  output(
     `parallel ID:     ${opts.parallelId || ci.parallelId || (ci.runId ? `${ci.provider}-${ci.runId}` : '(set --parallel-id)')}`,
   );
-  console.log(
+  output(
     `shard:           ${opts.shardIndex !== undefined ? `${opts.shardIndex + 1}/${opts.shardTotal}` : ci.shardIndex !== undefined ? `${ci.shardIndex + 1}/${ci.shardTotal} (use --parallel)` : '(set --shard i/n)'}`,
   );
-  console.log(`API URL:         ${opts.apiUrl}`);
-  console.log(
-    `project token:   ${opts.token ? `set (${opts.token.slice(0, 6)}…)` : 'MISSING — set DIFORA_TOKEN'}`,
+  output(`API URL:         ${opts.apiUrl}`);
+  output(
+    `project token:   ${opts.token ? 'set' : 'MISSING — set DIFORA_TOKEN'}`,
   );
   const target = detectStatusTarget(process.env, ci, opts.commitSha || 'HEAD');
-  console.log(
+  output(
     `--post-status:   ${target ? `would post to ${target.provider}` : 'no host/token detected (DIFORA_STATUS_TOKEN)'}`,
   );
   let ok = true;
@@ -575,10 +596,10 @@ async function doctor(opts: CliOptions): Promise<never> {
     const res = await fetch(`${opts.apiUrl}/health`, {
       signal: AbortSignal.timeout(10_000),
     });
-    console.log(`API health:      ${res.status} ${res.ok ? 'OK' : 'not OK'}`);
+    output(`API health:      ${res.status} ${res.ok ? 'OK' : 'not OK'}`);
     ok = res.ok;
   } catch (err) {
-    console.log(
+    output(
       `API health:      unreachable (${String(err instanceof Error ? err.message : err)})`,
     );
     ok = false;
@@ -589,7 +610,7 @@ async function doctor(opts: CliOptions): Promise<never> {
     } catch (err) {
       const status = err instanceof HttpError ? err.status : 0;
       // 404 = token accepted, build 0 does not exist; 401 = bad token.
-      console.log(
+      output(
         `project token:   ${status === 404 ? 'valid' : status === 401 ? 'REJECTED by the API' : `check failed (${status || 'network'})`}`,
       );
       if (status !== 404) ok = false;
